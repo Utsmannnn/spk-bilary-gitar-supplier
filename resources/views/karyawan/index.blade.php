@@ -1,11 +1,11 @@
 @php
-  $kriterias =$kriterias ?? \App\Models\Kriteria::orderBy('id')->get();
-  $alternatifs =$alternatifs ?? \App\Models\Alternatif::with('penilaians')->orderBy('id')->get();
-  $matriks =$matriks ?? [];
+  $kriterias = $kriterias ?? \App\Models\Kriteria::orderBy('id')->get();
+  $alternatifs = $alternatifs ?? \App\Models\Alternatif::with('penilaians')->orderBy('id')->get();
+  $matriks = $matriks ?? [];
   if (empty($matriks)) {
-      foreach ($alternatifs as$alt) {
-          foreach ($alt->penilaians as$p) {
-              $matriks[$alt->id][$p->kriteria_id] =$p->nilai;
+      foreach ($alternatifs as $alt) {
+          foreach ($alt->penilaians as $p) {
+              $matriks[$alt->id][$p->kriteria_id] = $p->nilai;
           }
       }
   }
@@ -201,7 +201,7 @@
 
             <label class="flex flex-col gap-xs">
               <span class="font-label text-label-md text-on-surface">Nama Supplier</span>
-              <input id="new-nama" name="nama" type="text" value="{{ old('nama') }}" required placeholder="Nama toko atau pengrajin" class="w-full rounded-lg bg-surface border border-portal-border px-md py-sm min-h-11 font-body text-body-md text-on-surface placeholder:text-on-surface-muted transition-colors duration-state-change ease-state-change focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+              <input id="new-nama" name="nama_supplier" type="text" value="{{ old('nama_supplier') }}" required placeholder="Nama toko atau pengrajin" class="w-full rounded-lg bg-surface border border-portal-border px-md py-sm min-h-11 font-body text-body-md text-on-surface placeholder:text-on-surface-muted transition-colors duration-state-change ease-state-change focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
             </label>
 
             <label class="flex flex-col gap-xs">
@@ -212,10 +212,10 @@
 
           <!-- Criteria Row: 5 Columns -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
-            @foreach($kriterias as$k)
+            @foreach($kriterias as $k)
               <label class="flex flex-col gap-xs">
                 <div class="flex flex-col">
-                  <span class="font-label text-label-md text-on-surface">{{ $k->kode }}. {{$k->nama }}</span>
+                  <span class="font-label text-label-md text-on-surface">{{ $k->kode }}. {{ $k->nama }}</span>
                   <span class="font-body text-label-sm text-on-surface-muted">
                     @if($k->kode === 'C1')
                       Satuan: Hari
@@ -267,30 +267,30 @@
                 <tr class="border-b border-portal-border">
                   <th scope="col" class="py-sm pr-md font-label text-label-md text-on-surface-muted whitespace-nowrap">Kode</th>
                   <th scope="col" class="py-sm px-md font-label text-label-md text-on-surface-muted whitespace-nowrap">Nama Supplier</th>
-                  @foreach($kriterias as$k)
+                  @foreach($kriterias as $k)
                     <th scope="col" class="py-sm px-md font-label text-label-md text-on-surface-muted text-right whitespace-nowrap">
-                      {{ $k->kode }} ({{$k->kode === 'C1' ? 'Hari' : ($k->kode === 'C3' ? 'Harga Rp' : \Illuminate\Support\Str::words($k->nama, 1, '')) }})
+                      {{ $k->kode }} ({{ $k->kode === 'C1' ? 'Hari' : ($k->kode === 'C3' ? 'Harga Rp' : \Illuminate\Support\Str::words($k->nama, 1, '')) }})
                     </th>
                   @endforeach
                 </tr>
               </thead>
               <tbody id="supplier-table-body" class="divide-y divide-portal-border">
-                @foreach($alternatifs as$alt)
+                @foreach($alternatifs as $alt)
                   <tr class="h-12 transition-colors duration-state-change hover:bg-portal-canvas">
                     <td class="py-xs pr-md font-mono text-mono-sm text-on-surface whitespace-nowrap">{{ $alt->kode }}</td>
-                    <td class="py-xs px-md font-body text-body-md text-on-surface whitespace-nowrap">{{ $alt->nama }}</td>
-                    @foreach($kriterias as$k)
+                    <td class="py-xs px-md font-body text-body-md text-on-surface whitespace-nowrap">{{ ($alt->nama_supplier ?? $alt->nama) }}</td>
+                    @foreach($kriterias as $k)
                       @php
-                        $rawVal =$matriks[$alt->id][$k->id] ?? 0;
-                        $displayVal = is_numeric($rawVal) && floor($rawVal) ==$rawVal ? (int) $rawVal :$rawVal;
+                        $rawVal = $matriks[$alt->id][$k->id] ?? 0;
+                        $displayVal = is_numeric($rawVal) && floor($rawVal) == $rawVal ? (int) $rawVal : $rawVal;
                       @endphp
                       <td class="py-xs px-md text-right">
                         @if($k->kode === 'C3')
-                          <input type="number" min="0" step="1000" name="nilai[{{ $alt->id }}][{{ $k->id }}]" value="{{ $displayVal }}" aria-label="{{ $k->kode }} untuk {{$alt->nama }}" class="w-28 rounded-lg bg-surface border border-portal-border px-sm py-xs min-h-9 text-right font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                          <input type="number" min="0" step="1000" name="nilai[{{ $alt->id }}][{{ $k->id }}]" value="{{ $displayVal }}" aria-label="{{ $k->kode }} untuk {{ ($alt->nama_supplier ?? $alt->nama) }}" class="w-28 rounded-lg bg-surface border border-portal-border px-sm py-xs min-h-9 text-right font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
                         @elseif($k->kode === 'C1')
-                          <input type="number" step="any" min="1" name="nilai[{{ $alt->id }}][{{ $k->id }}]" value="{{ $displayVal }}" aria-label="{{ $k->kode }} untuk {{$alt->nama }}" class="w-20 rounded-lg bg-surface border border-portal-border px-sm py-xs min-h-9 text-right font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                          <input type="number" step="any" min="1" name="nilai[{{ $alt->id }}][{{ $k->id }}]" value="{{ $displayVal }}" aria-label="{{ $k->kode }} untuk {{ ($alt->nama_supplier ?? $alt->nama) }}" class="w-20 rounded-lg bg-surface border border-portal-border px-sm py-xs min-h-9 text-right font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
                         @else
-                          <input type="number" min="1" max="5" name="nilai[{{ $alt->id }}][{{ $k->id }}]" value="{{ $displayVal }}" aria-label="{{ $k->kode }} untuk {{$alt->nama }}" class="w-20 rounded-lg bg-surface border border-portal-border px-sm py-xs min-h-9 text-right font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
+                          <input type="number" min="1" max="5" name="nilai[{{ $alt->id }}][{{ $k->id }}]" value="{{ $displayVal }}" aria-label="{{ $k->kode }} untuk {{ ($alt->nama_supplier ?? $alt->nama) }}" class="w-20 rounded-lg bg-surface border border-portal-border px-sm py-xs min-h-9 text-right font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary">
                         @endif
                       </td>
                     @endforeach

@@ -153,16 +153,16 @@
           <div class="flex items-start gap-sm">
             <span class="material-symbols-outlined text-title-lg text-notice-border shrink-0 mt-xs" aria-hidden="true">edit_note</span>
             <div class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-on-surface">Input Data Lapangan</span>
-              <span class="font-body text-body-sm text-on-surface-muted text-pretty">Pencatatan pengiriman, kualitas material, dan harga oleh staf.</span>
+              <span class="font-label text-label-md text-on-surface">Pencatatan Barang Masuk</span>
+              <span class="font-body text-body-sm text-on-surface-muted text-pretty">Input setiap kedatangan barang dan jumlah pasokan (pcs).</span>
             </div>
           </div>
 
           <div class="flex items-start gap-sm">
             <span class="material-symbols-outlined text-title-lg text-notice-border shrink-0 mt-xs" aria-hidden="true">analytics</span>
             <div class="flex flex-col gap-xs">
-              <span class="font-label text-label-md text-on-surface">Analisis &amp; Keputusan</span>
-              <span class="font-body text-body-sm text-on-surface-muted text-pretty">Perhitungan bobot dan peringkat akhir untuk manajer.</span>
+              <span class="font-label text-label-md text-on-surface">Evaluasi Periodik (SMART)</span>
+              <span class="font-body text-body-sm text-on-surface-muted text-pretty">Rekap mingguan atau bulanan untuk menentukan prioritas supplier.</span>
             </div>
           </div>
         </div>

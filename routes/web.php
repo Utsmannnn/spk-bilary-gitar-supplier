@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\SpkController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,22 +9,24 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middl
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Area Terproteksi Login
+// Area Terproteksi Login (1 Halaman Evaluasi Periodik 4 Langkah)
 Route::middleware('auth')->group(function () {
-    // Sisi Admin (Manajer Pengadaan)
     Route::get('/', [SpkController::class, 'index'])->name('spk.index');
     Route::get('/laporan', [SpkController::class, 'laporan'])->name('spk.laporan');
+
+    // Langkah 1: Master Data Supplier
+    Route::post('/supplier', [SpkController::class, 'storeAlternatif'])->name('spk.supplier.store');
+    Route::put('/supplier/{id}', [SpkController::class, 'updateAlternatif'])->name('spk.supplier.update');
+    Route::delete('/supplier/{id}', [SpkController::class, 'destroyAlternatif'])->name('spk.supplier.destroy');
+
+    // Langkah 2: Log Barang Masuk Harian
+    Route::post('/pengiriman', [SpkController::class, 'storePengiriman'])->name('spk.pengiriman.store');
+    Route::delete('/pengiriman/{id}', [SpkController::class, 'destroyPengiriman'])->name('spk.pengiriman.destroy');
+
+    // Langkah 3 & 4: Bobot & Eksekusi Perhitungan SMART Periodik
     Route::post('/bobot', [SpkController::class, 'updateBobot'])->name('spk.bobot');
-    Route::post('/alternatif', [SpkController::class, 'storeAlternatif'])->name('spk.alternatif.store');
-    Route::post('/penilaian', [SpkController::class, 'updatePenilaian'])->name('spk.penilaian.update');
-    Route::delete('/alternatif/{id}', [SpkController::class, 'destroyAlternatif'])->name('spk.alternatif.destroy');
+    Route::post('/proses', [SpkController::class, 'prosesEvaluasi'])->name('spk.proses');
 
-    // Manajemen Akun Karyawan (di dalam Sisi Admin)
-    Route::post('/karyawan-akun', [SpkController::class, 'storeKaryawan'])->name('spk.karyawan.store');
-    Route::delete('/karyawan-akun/{id}', [SpkController::class, 'destroyKaryawan'])->name('spk.karyawan.destroy');
-
-    // Sisi Karyawan (Input Data Lapangan Supplier)
-    Route::get('/karyawan', [KaryawanController::class, 'index'])->name('karyawan.index');
-    Route::post('/karyawan/supplier', [KaryawanController::class, 'storeSupplier'])->name('karyawan.supplier.store');
-    Route::post('/karyawan/penilaian', [KaryawanController::class, 'updatePenilaian'])->name('karyawan.penilaian.update');
+    // Kompatibilitas tautan lama
+    Route::redirect('/karyawan', '/');
 });
